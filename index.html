@@ -36,6 +36,7 @@
     .touch-pad .knob { --dx:0px; --dy:0px; position:absolute; left:50%; top:50%; width:36px; height:36px; transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))); border:1px solid #c0f5ff99; border-radius:50%; background:#8deaff47; box-shadow:0 0 15px #66eaff38; pointer-events:none; }
     .touch-pad.aim .knob { border-color:#ffd0e499; background:#ff8fbd48; box-shadow:0 0 15px #ff5e9f38; }
     .pad-label { position:absolute; inset:auto 0 9px; color:#d7e7ff99; text-align:center; font-size:8px; letter-spacing:.13em; pointer-events:none; }
+    .weapon-swap { position:absolute; right:20px; bottom:106px; width:44px; height:44px; border:1px solid #ffd28a75; border-radius:11px; color:#ffe2ae; background:#251e32d9; font:700 9px/1.2 system-ui,sans-serif; letter-spacing:.06em; pointer-events:auto; touch-action:manipulation; }
     .overlay { position:absolute; inset:0; z-index:2; display:grid; place-items:center; padding:20px; overflow:auto; background:linear-gradient(120deg,#090d1dd9,#0b1025c9); backdrop-filter:blur(5px); transition:opacity .22s,visibility .22s; }
     .overlay.hidden { opacity:0; visibility:hidden; pointer-events:none; }
     .card { width:min(470px,100%); text-align:center; }
@@ -56,6 +57,7 @@
     footer { display:flex; justify-content:space-between; gap:10px; margin-top:10px; color:#7180a0; font-size:10px; letter-spacing:.06em; }
     footer strong { color:#a5b4d6; font-weight:500; }
     .mobile-hint { display:none; }
+    .mobile-control { display:none; }
     @media(max-width:600px) {
       .shell { padding:12px 10px 10px; } header { margin-bottom:8px; } .tag { font-size:8px; }
       .hud { gap:5px; margin-bottom:6px; } .stat { min-height:40px; padding:6px 8px; flex-direction:column; align-items:flex-start; gap:3px; }
@@ -66,6 +68,8 @@
     }
     @media (max-width:700px), (pointer:coarse) {
       .touch-controls { display:block; }
+      .desktop-hint { display:none; } .mobile-hint { display:inline; }
+      .desktop-control { display:none !important; } .mobile-control { display:inline-flex; }
       .touch-pad { width:78px; height:78px; bottom:8px; }
       .touch-pad .knob { width:32px; height:32px; }
       .touch-pad.move { left:8px; } .touch-pad.aim { right:8px; }
@@ -73,6 +77,14 @@
       header { margin-bottom:6px; }
       .hud { margin-bottom:6px; }
       footer { margin-top:7px; }
+    }
+    @media (max-width:700px) and (orientation:portrait) {
+      .arena-wrap { width:100%; height:min(62svh,calc(100svh - 160px)); min-height:240px; aspect-ratio:auto; }
+      .touch-pad.move { left:calc(8px + env(safe-area-inset-left,0px)); bottom:calc(8px + env(safe-area-inset-bottom,0px)); }
+      .touch-pad.aim { right:calc(8px + env(safe-area-inset-right,0px)); bottom:calc(8px + env(safe-area-inset-bottom,0px)); }
+    }
+    @media (max-width:700px) and (orientation:landscape) {
+      .arena-wrap { width:min(100%,95svh); height:auto; min-height:0; aspect-ratio:5 / 3; }
     }
     @media (orientation:landscape) and (max-height:500px) {
       .arena-wrap { width:min(1040px,100%,95vh); }
@@ -99,6 +111,7 @@
       <div class="touch-controls" aria-label="觸控操作">
         <div class="touch-pad move" id="movePad" role="group" aria-label="移動搖桿"><span class="knob"></span><span class="pad-label">移動</span></div>
         <div class="touch-pad aim" id="aimPad" role="group" aria-label="瞄準與射擊搖桿"><span class="knob"></span><span class="pad-label">瞄準／射擊</span></div>
+        <button class="weapon-swap" id="weaponSwap" type="button" aria-label="切換武器">武器<br>切換</button>
       </div>
       <div class="overlay" id="overlay">
         <div class="card">
@@ -108,12 +121,12 @@
           <input id="nameInput" maxlength="16" autocomplete="nickname" aria-label="飛行員名稱" placeholder="你的飛行員名稱">
           <div class="form-row"><button class="button" id="createRoom">建立房間</button></div>
           <div class="form-row"><input id="roomInput" maxlength="6" autocomplete="off" aria-label="房間代碼" placeholder="輸入 4 位房號"><button class="button secondary" id="joinRoom">加入房間</button></div>
-          <div class="controls"><span class="key">W A S D 移動</span><span class="key">滑鼠瞄準</span><span class="key">按住左鍵 / 空白鍵射擊</span><span class="key">Q 切換武器</span></div>
+          <div class="controls"><span class="key desktop-control">W A S D 移動</span><span class="key desktop-control">滑鼠瞄準</span><span class="key desktop-control">按住左鍵 / 空白鍵射擊</span><span class="key desktop-control">Q 切換武器</span><span class="key mobile-control">左搖桿移動</span><span class="key mobile-control">右搖桿瞄準射擊</span><span class="key mobile-control">武器切換鈕切換武器</span></div>
           <p class="result" id="result">多人房間需要透過遊戲伺服器連線。</p>
         </div>
       </div>
     </section>
-    <footer><span class="desktop-hint"><strong>WASD</strong> 移動 · <strong>滑鼠</strong> 瞄準 · <strong>按住左鍵 / 空白鍵</strong> 開火 · <strong>Q</strong> 切換已取得武器</span><span class="mobile-hint">左搖桿移動 · 右搖桿瞄準與射擊</span><span>隊友共享分數 · 最多 4 人</span></footer>
+    <footer><span class="desktop-hint"><strong>WASD</strong> 移動 · <strong>滑鼠</strong> 瞄準 · <strong>按住左鍵 / 空白鍵</strong> 開火 · <strong>Q</strong> 切換已取得武器</span><span class="mobile-hint">左搖桿移動 · 右搖桿瞄準射擊 · 武器鈕切換</span><span>隊友共享分數 · 最多 4 人</span></footer>
   </main>
   <script>
   (() => {
@@ -121,10 +134,10 @@
     const $=id=>document.getElementById(id), overlay=$('overlay'), socketUrl=(location.protocol==='https:'?'wss://':'ws://')+location.host;
     const weaponNames={laser:'雷射',rapid:'連射砲',spread:'散射砲',cannon:'重砲'};
     let ws=null, pending=null, myId=null, roomId='', snapshot={players:[],enemies:[],bullets:[],pickups:[],score:0,wave:1}, state='lobby';
-    let dpr=1,viewW=0,viewH=0,scale=1,offsetX=0,offsetY=0,elapsed=0,lastFrame=performance.now(),sendTimer=0,fire=false,touch=false;
+    let dpr=1,viewW=0,viewH=0,scaleX=1,scaleY=1,offsetX=0,offsetY=0,elapsed=0,lastFrame=performance.now(),sendTimer=0,fire=false,touch=false;
     const moveTouch={active:false,x:0,y:0,pointerId:null},aimTouch={active:false,angle:-Math.PI/2,pointerId:null};
     const keys=new Set(), aim={x:W/2,y:H/3,active:false}, particles=[], stars=Array.from({length:125},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*.7,p:Math.random()*8}));
-    function resize(){const r=arena.getBoundingClientRect();viewW=r.width;viewH=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);scale=Math.min(viewW/W,viewH/H);offsetX=(viewW-W*scale)/2;offsetY=(viewH-H*scale)/2;}
+    function resize(){viewW=arena.clientWidth;viewH=arena.clientHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);scaleX=viewW/W;scaleY=viewH/H;offsetX=0;offsetY=0;}
     addEventListener('resize',resize);resize();
     function setStatus(text,online=false){$('netStatus').textContent=text;$('netDot').classList.toggle('online',online);}
     function message(text){$('result').textContent=text;}
@@ -147,11 +160,12 @@
     function doJoin(type){const name=$('nameInput').value.trim()||'飛行員'+Math.floor(10+Math.random()*90);$('nameInput').value=name;send(type==='create'?{type:'create',name}:{type:'join',name,room:$('roomInput').value.trim().toUpperCase()});}
     $('createRoom').addEventListener('click',()=>joinAction('create'));
     $('joinRoom').addEventListener('click',()=>{const code=$('roomInput').value.trim();if(!code){message('請先輸入房間代碼。');return;}joinAction('join');});
+    $('weaponSwap').addEventListener('click',()=>send({type:'switch'}));
     $('roomInput').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6));
     $('copyRoom').addEventListener('click',async()=>{if(!roomId){message('加入房間後，這裡會顯示房號。');return;}try{await navigator.clipboard.writeText(roomId);message('房號已複製，傳給朋友一起加入。');}catch{message('房間代碼：'+roomId);}});
     function showEnd(){overlay.classList.remove('hidden');$('title').textContent='隊伍失守';$('subtitle').textContent='全隊戰機都已失去訊號。再建立一個房間重新出擊。';$('createRoom').disabled=false;$('joinRoom').disabled=false;message('隊伍分數 '+String(snapshot.score||0).padStart(6,'0')+' · 抵達第 '+String(snapshot.wave||1)+' 波');}
     function updateHud(){ $('score').textContent=String(snapshot.score||0).padStart(6,'0');$('wave').textContent=String(snapshot.wave||1).padStart(2,'0');$('squad').textContent=(snapshot.players||[]).filter(p=>p.lives>0).length+' / 4';const me=(snapshot.players||[]).find(p=>p.id===myId);$('weapon').textContent=weaponNames[me?.weapon]||'雷射'; }
-    function coords(e){const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left-offsetX)/scale,y=(e.clientY-r.top-offsetY)/scale;return{x:Math.max(0,Math.min(W,x)),y:Math.max(0,Math.min(H,y))};}
+    function coords(e){const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left-offsetX)/scaleX,y=(e.clientY-r.top-offsetY)/scaleY;return{x:Math.max(0,Math.min(W,x)),y:Math.max(0,Math.min(H,y))};}
     canvas.addEventListener('pointermove',e=>{const p=coords(e);aim.x=p.x;aim.y=p.y;aim.active=true;});
     canvas.addEventListener('pointerdown',e=>{const p=coords(e);aim.x=p.x;aim.y=p.y;aim.active=true;touch=e.pointerType==='touch';fire=true;canvas.setPointerCapture?.(e.pointerId);});
     canvas.addEventListener('pointerup',()=>{fire=false;touch=false;});canvas.addEventListener('pointercancel',()=>{fire=false;touch=false;});
@@ -170,23 +184,25 @@
     function particlesAt(x,y,color,n=10){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=40+Math.random()*150;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:.25+Math.random()*.4,max:.65,color,r:1+Math.random()*2.5});}}
     function sendInput(dt){if(state!=='playing'||!ws||ws.readyState!==WebSocket.OPEN)return;sendTimer+=dt;if(sendTimer<.045)return;sendTimer=0;const me=snapshot.players.find(p=>p.id===myId);if(!me)return;
       let mx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),my=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
-      if(moveTouch.active){mx=moveTouch.x;my=moveTouch.y;}else if(touch&&fire){mx=Math.max(-1,Math.min(1,(aim.x-me.x)/80));my=Math.max(-1,Math.min(1,(aim.y-me.y)/80));}
-      const angle=aimTouch.active?aimTouch.angle:Math.atan2(aim.y-me.y,aim.x-me.x);
+      if(moveTouch.active){mx=moveTouch.x/scaleX;my=moveTouch.y/scaleY;}else if(touch&&fire){mx=(aim.x-me.x)/scaleX;my=(aim.y-me.y)/scaleY;}
+      const movementLength=Math.hypot(mx,my);if(movementLength>1){mx/=movementLength;my/=movementLength;}
+      const angle=aimTouch.active?Math.atan2(Math.sin(aimTouch.angle)/scaleY,Math.cos(aimTouch.angle)/scaleX):Math.atan2(aim.y-me.y,aim.x-me.x);
       send({type:'input',mx,my,angle,fire:fire||aimTouch.active||keys.has(' ')});
     }
-    function drawShip(p){const colors=['#65efff','#ff75b0','#b88aff','#ffd270'];const ix=(snapshot.players||[]).findIndex(x=>x.id===p.id);const color=colors[Math.max(0,ix)%colors.length];
-      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle+Math.PI/2);ctx.shadowColor=color;ctx.shadowBlur=16;ctx.globalAlpha=p.lives>0?1:.3;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(11,12);ctx.lineTo(0,7);ctx.lineTo(-11,12);ctx.closePath();ctx.fill();ctx.fillStyle='#f4ffff';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(3,3);ctx.lineTo(-3,3);ctx.fill();ctx.restore();
-      ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='center';ctx.font='11px system-ui';ctx.fillStyle=p.id===myId?'#bafaff':'#d7c4ff';ctx.fillText(p.name,p.x,p.y-25);ctx.fillStyle='#ff729c';ctx.fillText('♥'.repeat(Math.max(0,p.lives)),p.x,p.y+31);
+    function spriteScale(){return Math.min(scaleX,scaleY);}
+    function drawShip(p){const colors=['#65efff','#ff75b0','#b88aff','#ffd270'];const ix=(snapshot.players||[]).findIndex(x=>x.id===p.id);const color=colors[Math.max(0,ix)%colors.length],s=spriteScale(),face=Math.atan2(Math.sin(p.angle)*scaleY,Math.cos(p.angle)*scaleX);
+      ctx.save();ctx.translate(p.x,p.y);ctx.scale(s/scaleX,s/scaleY);ctx.rotate(face+Math.PI/2);ctx.shadowColor=color;ctx.shadowBlur=16;ctx.globalAlpha=p.lives>0?1:.3;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(11,12);ctx.lineTo(0,7);ctx.lineTo(-11,12);ctx.closePath();ctx.fill();ctx.fillStyle='#f4ffff';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(3,3);ctx.lineTo(-3,3);ctx.fill();ctx.restore();
+      ctx.save();ctx.translate(p.x,p.y);ctx.scale(s/scaleX,s/scaleY);ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.textAlign='center';ctx.font='11px system-ui';ctx.fillStyle=p.id===myId?'#bafaff':'#d7c4ff';ctx.fillText(p.name,0,-25);ctx.fillStyle='#ff729c';ctx.fillText('♥'.repeat(Math.max(0,p.lives)),0,31);ctx.restore();
     }
-    function drawEnemy(e){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(Math.PI);ctx.shadowColor=e.color;ctx.shadowBlur=15;ctx.fillStyle=e.color;ctx.beginPath();if(e.type==='tank'){ctx.moveTo(0,-e.r);ctx.lineTo(e.r,-5);ctx.lineTo(e.r-3,e.r);ctx.lineTo(-e.r+3,e.r);ctx.lineTo(-e.r,-5);}else{ctx.moveTo(0,-e.r);ctx.lineTo(e.r,e.r);ctx.lineTo(0,e.r-5);ctx.lineTo(-e.r,e.r);}ctx.closePath();ctx.fill();ctx.restore();if(e.hp>1){ctx.fillStyle='#311d39';ctx.fillRect(e.x-e.r,e.y-e.r-6,e.r*2,2);ctx.fillStyle=e.color;ctx.fillRect(e.x-e.r,e.y-e.r-6,e.r*2*e.hp/e.maxHp,2);}}
-    function draw(){ctx.clearRect(0,0,viewW,viewH);const bg=ctx.createRadialGradient(viewW*.5,viewH*.45,4,viewW*.5,viewH*.45,Math.max(viewW,viewH)*.8);bg.addColorStop(0,'#152143');bg.addColorStop(1,'#070b16');ctx.fillStyle=bg;ctx.fillRect(0,0,viewW,viewH);ctx.save();ctx.translate(offsetX,offsetY);ctx.scale(scale,scale);
+    function drawEnemy(e){const s=spriteScale();ctx.save();ctx.translate(e.x,e.y);ctx.scale(s/scaleX,s/scaleY);ctx.rotate(Math.PI);ctx.shadowColor=e.color;ctx.shadowBlur=15;ctx.fillStyle=e.color;ctx.beginPath();if(e.type==='tank'){ctx.moveTo(0,-e.r);ctx.lineTo(e.r,-5);ctx.lineTo(e.r-3,e.r);ctx.lineTo(-e.r+3,e.r);ctx.lineTo(-e.r,-5);}else{ctx.moveTo(0,-e.r);ctx.lineTo(e.r,e.r);ctx.lineTo(0,e.r-5);ctx.lineTo(-e.r,e.r);}ctx.closePath();ctx.fill();ctx.restore();if(e.hp>1){ctx.save();ctx.translate(e.x,e.y-e.r-6);ctx.scale(s/scaleX,s/scaleY);ctx.fillStyle='#311d39';ctx.fillRect(-e.r,0,e.r*2,2);ctx.fillStyle=e.color;ctx.fillRect(-e.r,0,e.r*2*e.hp/e.maxHp,2);ctx.restore();}}
+    function draw(){ctx.clearRect(0,0,viewW,viewH);const bg=ctx.createRadialGradient(viewW*.5,viewH*.45,4,viewW*.5,viewH*.45,Math.max(viewW,viewH)*.8);bg.addColorStop(0,'#152143');bg.addColorStop(1,'#070b16');ctx.fillStyle=bg;ctx.fillRect(0,0,viewW,viewH);ctx.save();ctx.translate(offsetX,offsetY);ctx.scale(scaleX,scaleY);
       ctx.fillStyle='#090e1c';ctx.fillRect(0,0,W,H);for(const s of stars){ctx.globalAlpha=.25+s.z*.55;ctx.fillStyle='#c5e5ff';ctx.beginPath();ctx.arc(s.x,(s.y+elapsed*(8+s.z*16))%H,.6+s.z,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
       ctx.strokeStyle='#45689b20';ctx.lineWidth=1;for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-      for(const p of snapshot.pickups||[]){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(elapsed*1.5);ctx.shadowColor=p.color;ctx.shadowBlur=18;ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.strokeRect(-11,-11,22,22);ctx.rotate(-elapsed*1.5);ctx.fillStyle=p.color;ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.icon,0,1);ctx.restore();}
-      for(const b of snapshot.bullets||[]){ctx.shadowColor=b.color;ctx.shadowBlur=12;ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();}ctx.shadowBlur=0;
+      const unit=spriteScale();for(const p of snapshot.pickups||[]){ctx.save();ctx.translate(p.x,p.y);ctx.scale(unit/scaleX,unit/scaleY);ctx.rotate(elapsed*1.5);ctx.shadowColor=p.color;ctx.shadowBlur=18;ctx.strokeStyle=p.color;ctx.lineWidth=2;ctx.strokeRect(-11,-11,22,22);ctx.rotate(-elapsed*1.5);ctx.fillStyle=p.color;ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.icon,0,1);ctx.restore();}
+      for(const b of snapshot.bullets||[]){ctx.shadowColor=b.color;ctx.shadowBlur=12;ctx.fillStyle=b.color;ctx.beginPath();ctx.ellipse(b.x,b.y,b.r*unit/scaleX,b.r*unit/scaleY,0,0,Math.PI*2);ctx.fill();}ctx.shadowBlur=0;
       for(const e of snapshot.enemies||[])drawEnemy(e);for(const p of snapshot.players||[])drawShip(p);
-      for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowBlur=0;
-      if(aim.active&&state==='playing'){ctx.strokeStyle='#9cf7ff88';ctx.lineWidth=1;ctx.beginPath();ctx.arc(aim.x,aim.y,9,0,Math.PI*2);ctx.moveTo(aim.x-14,aim.y);ctx.lineTo(aim.x-5,aim.y);ctx.moveTo(aim.x+5,aim.y);ctx.lineTo(aim.x+14,aim.y);ctx.moveTo(aim.x,aim.y-14);ctx.lineTo(aim.x,aim.y-5);ctx.moveTo(aim.x,aim.y+5);ctx.lineTo(aim.x,aim.y+14);ctx.stroke();}ctx.restore();}
+      for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=8;ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*unit/scaleX,p.r*unit/scaleY,0,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowBlur=0;
+      if(aim.active&&state==='playing'){ctx.save();ctx.translate(aim.x,aim.y);ctx.scale(unit/scaleX,unit/scaleY);ctx.strokeStyle='#9cf7ff88';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.moveTo(-14,0);ctx.lineTo(-5,0);ctx.moveTo(5,0);ctx.lineTo(14,0);ctx.moveTo(0,-14);ctx.lineTo(0,-5);ctx.moveTo(0,5);ctx.lineTo(0,14);ctx.stroke();ctx.restore();}ctx.restore();}
     function loop(now){const dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;elapsed+=dt;sendInput(dt);for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}while(particles.length&&particles[0].life<=0)particles.shift();draw();requestAnimationFrame(loop);}
     requestAnimationFrame(loop);
   })();
